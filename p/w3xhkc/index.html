@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex, nofollow"/><meta property="og:type" content="website"/><meta property="og:title" content="Hampstead Hoops · Player Development Plan"/><meta property="og:description" content="Private encrypted player development plan shared by your coach. Tap to view on mobile or desktop."/><title>Hampstead Hoops · Player Development Plan</title><style>*{box-sizing:border-box;}html,body{margin:0;padding:0;height:100%;background:#F3F0EA;color:#1A2230;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}.shell{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}.topbar{flex-shrink:0;background:#132238;color:#FFFFFF;border-bottom:3px solid #E05A1E;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;}.tb-left{display:flex;align-items:center;gap:8px;min-width:0;}.tb-mark{width:28px;height:28px;border-radius:8px;background:rgba(224,90,30,.24);border:1px solid rgba(246,184,146,.4);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}.tb-title-wrap{min-width:0;}.tb-brand{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}.tb-sub{font-size:10.5px;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.tb-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}.tb-btn{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.12);color:#FFFFFF;font-size:12px;font-weight:700;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;font-family:inherit;}.tb-btn:hover{background:rgba(255,255,255,.22);}.tb-btn.accent{background:#E05A1E;border-color:#E05A1E;}.tb-btn.accent:hover{background:#C2410C;}.tb-pill{font-size:11px;font-weight:700;color:#DCFCE7;background:rgba(22,163,74,.24);border:1px solid rgba(134,239,172,.35);padding:3px 8px;border-radius:999px;white-space:nowrap;}.stage{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;}.frame{width:100%;height:100%;flex:1;border:0;display:block;background:#F3F0EA;}.gate{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#0F1C2E 0%,#1B3152 60%,#132238 100%);}.gate-card{width:100%;max-width:420px;background:#FFFFFF;border-radius:16px;padding:26px 22px;text-align:center;box-shadow:0 18px 46px rgba(0,0,0,.32);border-top:4px solid #E05A1E;}.gate-card h2{margin:8px 0 8px;font-size:19px;color:#132238;}.gate-card p{margin:0;font-size:13.5px;color:#475569;line-height:1.5;}.spin{width:34px;height:34px;border-radius:50%;border:3px solid #E2E8F0;border-top-color:#E05A1E;margin:0 auto 10px;animation:hfpSpin .8s linear infinite;}@keyframes hfpSpin{to{transform:rotate(360deg);}}.hidden{display:none !important;}@media (max-width:460px){.tb-pill{display:none;}}</style></head><body><div class="shell"><header class="topbar"><div class="tb-left"><button type="button" class="tb-btn hidden" id="btn-back">&larr; Overview</button><div class="tb-mark" aria-hidden="true">&#127936;</div><div class="tb-title-wrap"><div class="tb-brand">Hampstead Hoops</div><div class="tb-sub" id="tb-sub">Player Development Portal</div></div></div><div class="tb-right"><span class="tb-pill">&#128274; Private</span><button type="button" class="tb-btn accent hidden" id="btn-print">Print / PDF</button></div></header><div class="stage"><div class="gate" id="gate"><div class="gate-card"><div class="spin" id="gate-spin"></div><h2 id="gate-title">Unlocking Private Report&hellip;</h2><p id="gate-msg">Decrypting your player&rsquo;s development report locally on this device.</p></div></div><iframe id="portal-frame" class="frame hidden" title="Player Development Report"></iframe></div></div><script>(function(){
+var gate=document.getElementById("gate");
+var gateTitle=document.getElementById("gate-title");
+var gateMsg=document.getElementById("gate-msg");
+var gateSpin=document.getElementById("gate-spin");
+var frame=document.getElementById("portal-frame");
+var btnBack=document.getElementById("btn-back");
+var btnPrint=document.getElementById("btn-print");
+var tbSub=document.getElementById("tb-sub");
+var defaultSub="Player Development Portal";
+var pack=null;
+var mediaUrls={};
+var activeDoc="hub";
+function showErr(t,m){if(gateSpin)gateSpin.classList.add("hidden");gateTitle.textContent=t;gateMsg.textContent=m;gate.classList.remove("hidden");frame.classList.add("hidden");}
+function b64UrlToBytes(s){var c=String(s||"").replace(/-/g,"+").replace(/_/g,"/");while(c.length%4)c+="=";var b=atob(c);var u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function getKeyFromHash(){var h=String(location.hash||"").replace(/^#/,"").trim();if(!h)return "";if(h.indexOf("k=")===0)h=h.slice(2);var amp=h.indexOf("&");if(amp!==-1)h=h.slice(0,amp);return decodeURIComponent(h).trim();}
+async function decryptBuf(cryptoKey,buf){var u=new Uint8Array(buf);if(u.length<29)throw new Error("Invalid encrypted file");var iv=u.slice(0,12);var ct=u.slice(12);var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:iv},cryptoKey,ct);return new Uint8Array(pt);}
+function applyMediaTokens(html){
+  var out=String(html||"");
+  var shimmer="<style>[data-enc-media]{min-height:140px;background:linear-gradient(90deg,#0D1624 25%,#1B2C47 50%,#0D1624 75%);background-size:200% 100%;animation:hfpSh 1.2s ease-in-out infinite;}@keyframes hfpSh{0%{background-position:200% 0}100%{background-position:-200% 0}}</style>";
+  if(out.indexOf("</head>")!==-1)out=out.replace("</head>",shimmer+"</head>");
+  out=out.replace(/src="__HFP_ENC_MEDIA_([A-Za-z0-9_-]+)__"/g,function(_,id){
+    if(mediaUrls[id])return "src=\""+mediaUrls[id]+"\"";
+    return "data-enc-media=\""+id+"\"";
+  });
+  return out;
+}
+function pushMediaIntoFrame(id,url){
+  try{
+    var doc=frame.contentDocument;
+    if(!doc)return;
+    doc.querySelectorAll("[data-enc-media=\""+id+"\"]").forEach(function(el){
+      el.src=url;
+      if(el.tagName==="VIDEO"&&el.load)el.load();
+      el.removeAttribute("data-enc-media");
+    });
+  }catch(e){}
+}
+function renderView(docKey){
+  if(!pack)return;
+  activeDoc=docKey||"hub";
+  var raw=(activeDoc==="hub")?pack.hub:(pack.docs&&pack.docs[activeDoc]?pack.docs[activeDoc].html:pack.hub);
+  var label=(activeDoc==="hub")?(pack.subtitle||defaultSub):(pack.docs&&pack.docs[activeDoc]?pack.docs[activeDoc].title:defaultSub);
+  if(tbSub)tbSub.textContent=label;
+  btnBack.classList.toggle("hidden",activeDoc==="hub");
+  btnPrint.classList.toggle("hidden",activeDoc==="hub"&&!pack.allowHubPrint);
+  frame.srcdoc=applyMediaTokens(raw);
+  frame.onload=function(){
+    Object.keys(mediaUrls).forEach(function(id){pushMediaIntoFrame(id,mediaUrls[id]);});
+  };
+}
+btnBack.addEventListener("click",function(){renderView("hub");});
+btnPrint.addEventListener("click",function(){try{frame.contentWindow.focus();frame.contentWindow.print();}catch(e){window.print();}});
+window.addEventListener("message",function(ev){
+  var d=ev&&ev.data;
+  if(d&&typeof d==="object"&&d.hfpOpenDoc){renderView(String(d.hfpOpenDoc));}
+});
+async function boot(){
+  var keyStr=getKeyFromHash();
+  if(!keyStr){showErr("Private Coaching Report","This report is end-to-end encrypted. Please open the full link sent by your coach.");return;}
+  if(!window.crypto||!crypto.subtle){showErr("Secure Browser Required","Please open this link in Chrome, Safari, or Edge over HTTPS to decrypt the report.");return;}
+  try{
+    var rawKey=b64UrlToBytes(keyStr);
+    var cryptoKey=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["decrypt"]);
+    var res=await fetch("./pack.enc",{cache:"no-cache"});
+    if(!res.ok)throw new Error("Could not load report ("+res.status+")");
+    var pt=await decryptBuf(cryptoKey,await res.arrayBuffer());
+    pack=JSON.parse(new TextDecoder().decode(pt));
+    if(pack.title)document.title=pack.title;
+    gate.classList.add("hidden");
+    frame.classList.remove("hidden");
+    renderView("hub");
+    var items=Array.isArray(pack.media)?pack.media:[];
+    var idx=0;
+    async function worker(){
+      while(idx<items.length){
+        var it=items[idx++];
+        try{
+          var mr=await fetch("./"+it.file,{cache:"force-cache"});
+          if(!mr.ok)continue;
+          var mb=await decryptBuf(cryptoKey,await mr.arrayBuffer());
+          var blobUrl=URL.createObjectURL(new Blob([mb],{type:it.mime||"image/gif"}));
+          mediaUrls[it.id]=blobUrl;
+          pushMediaIntoFrame(it.id,blobUrl);
+        }catch(me){}
+      }
+    }
+    var workers=[];for(var w=0;w<Math.min(3,items.length);w++)workers.push(worker());
+    Promise.all(workers);
+  }catch(err){
+    showErr("Unable to Unlock Report","The invite link may be incomplete or corrupted. Ask your coach to resend the full link.");
+  }
+}
+boot();
+})();</script></body></html>
