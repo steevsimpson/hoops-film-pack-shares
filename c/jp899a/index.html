@@ -39,7 +39,8 @@ function pushMediaIntoFrame(id,url){
 function renderView(docKey){
   if(!pack)return;
   activeDoc=docKey||"hub";
-  var raw=(activeDoc==="hub")?pack.hub:(pack.docs&&pack.docs[activeDoc]?pack.docs[activeDoc].html:pack.hub);
+  var hubRaw=pack.hub||pack.hubHtml||"";
+  var raw=(activeDoc==="hub")?hubRaw:(pack.docs&&pack.docs[activeDoc]?pack.docs[activeDoc].html:hubRaw);
   var label=(activeDoc==="hub")?(pack.subtitle||defaultSub):(pack.docs&&pack.docs[activeDoc]?pack.docs[activeDoc].title:defaultSub);
   if(tbSub)tbSub.textContent=label;
   btnBack.classList.toggle("hidden",activeDoc==="hub");
